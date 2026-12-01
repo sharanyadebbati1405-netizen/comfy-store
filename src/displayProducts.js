@@ -1,0 +1,40 @@
+import { formatPrice } from './utils.js';
+import { addToCart } from './cart/setupCart.js';
+
+const display = (products, element, filters) => {
+  if (products.length < 1) {
+    element.innerHTML = `<h3 class="filter-error">sorry, no products matched your search</h3>`;
+  } else {
+    element.innerHTML = products
+      .map(({ id, name, image, price }) => {
+        return ` <article class="product">
+          <div class="product-container">
+            <img src="${image}" class="product-img img" alt="${name}" loading="lazy" />
+            <div class="product-icons">
+              <a href="product.html?id=${id}" class="product-icon">
+                <i class="fas fa-search"></i>
+              </a>
+              <button class="product-cart-btn product-icon" data-id="${id}">
+                <i class="fas fa-shopping-cart"></i>
+              </button>
+            </div>
+          </div>
+          <footer>
+            <p class="product-name">${name}</p>
+            <h4 class="product-price">${formatPrice(price)}</h4>
+          </footer>
+        </article> `;
+      })
+      .join('');
+  }
+
+  // filters re-render the same container, so the listener is only added once
+  if (filters) return;
+
+  element.addEventListener('click', (e) => {
+    const btn = e.target.closest('.product-cart-btn');
+    if (btn) addToCart(btn.dataset.id);
+  });
+};
+
+export default display;
